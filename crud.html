@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List CRUD</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        .container {
+            max-width: 400px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        input {
+            width: 75%;
+            padding: 8px;
+        }
+        button {
+            padding: 8px;
+            cursor: pointer;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            padding: 8px;
+            margin: 5px 0;
+            background: #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        .done {
+            text-decoration: line-through;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>To-Do List</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button onclick="addTask()">Add</button>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function displayTasks() {
+        const taskList = document.getElementById("taskList");
+        taskList.innerHTML = "";
+
+        tasks.forEach((task, index) => {
+            const li = document.createElement("li");
+            li.className = task.done ? "done" : "";
+
+            li.innerHTML = `
+                ${task.name}
+                <div>
+                    <button onclick="toggleTask(${index})">✔</button>
+                    <button onclick="deleteTask(${index})">✖</button>
+                </div>
+            `;
+            taskList.appendChild(li);
+        });
+    }
+
+    // CREATE
+    function addTask() {
+        const input = document.getElementById("taskInput");
+        if (input.value === "") return alert("Please enter a task");
+
+        tasks.push({ name: input.value, done: false });
+        input.value = "";
+        saveTasks();
+        displayTasks();
+    }
+
+    // UPDATE
+    function toggleTask(index) {
+        tasks[index].done = !tasks[index].done;
+        saveTasks();
+        displayTasks();
+    }
+
+    // DELETE
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        saveTasks();
+        displayTasks();
+    }
+
+    // READ
+    displayTasks();
+</script>
+
+</body>
+</html>
